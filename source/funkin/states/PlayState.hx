@@ -557,6 +557,7 @@ class PlayState extends MusicBeatState
 				case LUA:
 					luaArray.push(cast stage.curStageScript);
 				#end
+				default:
 			}
 			funkyScripts.push(stage.curStageScript);
 			// trace(stage.curStageScript.scriptName);
@@ -1051,6 +1052,7 @@ class PlayState extends MusicBeatState
 				case LUA:
 					luaArray.push(cast char.curCharacterScript);
 				#end
+				default:
 			}
 			funkyScripts.push(char.curCharacterScript);
 			trace(char.curCharacterScript.scriptName);

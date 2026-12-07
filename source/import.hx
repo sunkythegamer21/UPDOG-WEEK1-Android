@@ -22,10 +22,8 @@ import sys.io.*;
 import sys.*;
 #end
 #end
-#if DISCORD_ALLOWED
 import funkin.api.Discord;
 import funkin.api.Discord.DiscordClient;
-#end
 #if VIDEOS_ALLOWED
 import hxvlc.flixel.*;
 #end

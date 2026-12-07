@@ -72,6 +72,7 @@ class Stage extends FlxTypedGroup<FlxBasic>
 			case LUA:
 				s.call("onCreate", []);
 			#end
+			default:
 		}
 	}
 
