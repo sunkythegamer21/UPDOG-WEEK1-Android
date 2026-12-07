@@ -1,4 +1,4 @@
-name: Android Build
+name: Android APK
 
 # Builds an installable APK. Run it from the "Actions" tab ("Run workflow"),
 # or it runs automatically on every push to the android-port branch.
@@ -7,10 +7,14 @@ on:
   push:
     branches: [android-port]
 
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 150
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
 
     steps:
       - name: Checkout
