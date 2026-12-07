@@ -1,7 +1,11 @@
 package funkin.states.editors;
 
 #if sys
+#if mobile
+import mobile.vfs.File;
+#else
 import sys.io.File;
+#end
 #end
 
 class HScriptSubstate extends funkin.backend.MusicBeatSubstate

@@ -26,8 +26,16 @@ import funkin.data.StageData.StageFile;
 using StringTools;
 
 #if MODS_ALLOWED
+#if mobile
+import mobile.vfs.FileSystem;
+#else
 import sys.FileSystem;
+#end
+#if mobile
+import mobile.vfs.File;
+#else
 import sys.io.File;
+#end
 #else
 import openfl.utils.Assets;
 #end
@@ -64,6 +72,7 @@ class Stage extends FlxTypedGroup<FlxBasic>
 			case LUA:
 				s.call("onCreate", []);
 			#end
+			default:
 		}
 	}
 

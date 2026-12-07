@@ -27,13 +27,16 @@ import openfl.events.Event;
 import openfl.events.IOErrorEvent;
 import haxe.Json;
 import funkin.objects.Character;
-import flixel.system.debug.interaction.tools.Pointer.GraphicCursorCross;
 import lime.system.Clipboard;
 import flixel.animation.FlxAnimation;
 import funkin.objects.*;
 import funkin.data.*;
 #if MODS_ALLOWED
+#if mobile
+import mobile.vfs.FileSystem;
+#else
 import sys.FileSystem;
+#end
 #end
 
 using StringTools;
@@ -1185,7 +1188,7 @@ class CharacterEditorState extends MusicBeatState
 				for (file in FileSystem.readDirectory(directory))
 				{
 					var path = haxe.io.Path.join([directory, file]);
-					if (!sys.FileSystem.isDirectory(path) && file.endsWith('.json'))
+					if (!FileSystem.isDirectory(path) && file.endsWith('.json'))
 					{
 						var charToCheck:String = file.substr(0, file.length - 5);
 						if (!hiddenChars.contains(charToCheck) && !charsLoaded.exists(charToCheck))

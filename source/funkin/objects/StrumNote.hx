@@ -13,7 +13,11 @@ import funkin.data.*;
 import funkin.modchart.*;
 import math.Vector3;
 #if sys
+#if mobile
+import mobile.vfs.FileSystem;
+#else
 import sys.FileSystem;
+#end
 #end
 
 using StringTools;

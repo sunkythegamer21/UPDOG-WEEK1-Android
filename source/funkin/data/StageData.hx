@@ -2,8 +2,16 @@ package funkin.data;
 
 import openfl.Assets;
 #if MODS_ALLOWED
+#if mobile
+import mobile.vfs.File;
+#else
 import sys.io.File;
+#end
+#if mobile
+import mobile.vfs.FileSystem;
+#else
 import sys.FileSystem;
+#end
 #else
 import openfl.utils.Assets;
 #end

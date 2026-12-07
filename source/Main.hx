@@ -71,6 +71,10 @@ class Main extends Sprite
 		}
 		#end
 
+		#if MOBILE_UI
+		touch.TouchControls.init();
+		#end
+
 		#if html5
 		FlxG.autoPause = false;
 		FlxG.mouse.visible = false;

@@ -31,6 +31,8 @@ class FlxPoint2 implements IFlxPooled
 		y = FlxDestroyUtil.put(x);
 	}
 
+    public function putWeak() {}
+
     public function destroy() {}
 }
 

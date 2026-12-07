@@ -29,6 +29,13 @@ class FunkinRatioScaleMode extends RatioScaleMode
 			gameSize.x = Math.floor(gameSize.y * ratio);
 		}
 
+		#if MOBILE_UI
+		// player-selected size of the 16:9 game area inside the screen (Options > Mobile > Screen Size)
+		final areaScale:Float = touch.TouchConfig.screenScale;
+		gameSize.x = Math.floor(gameSize.x * areaScale);
+		gameSize.y = Math.floor(gameSize.y * areaScale);
+		#end
+
 		@:privateAccess {
 			for (c in FlxG.cameras.list)
 			{

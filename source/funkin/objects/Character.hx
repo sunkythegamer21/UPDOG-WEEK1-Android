@@ -16,8 +16,16 @@ import flixel.util.FlxColor;
 import flixel.util.FlxSort;
 import funkin.data.Section.SwagSection;
 #if MODS_ALLOWED
+#if mobile
+import mobile.vfs.File;
+#else
 import sys.io.File;
+#end
+#if mobile
+import mobile.vfs.FileSystem;
+#else
 import sys.FileSystem;
+#end
 #end
 import openfl.utils.AssetType;
 import openfl.utils.Assets;

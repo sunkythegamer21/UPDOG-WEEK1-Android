@@ -4,8 +4,16 @@ import funkin.backend.PlayerSettings;
 import flixel.group.FlxSpriteGroup;
 import haxe.Json;
 #if sys
+#if mobile
+import mobile.vfs.FileSystem;
+#else
 import sys.FileSystem;
+#end
+#if mobile
+import mobile.vfs.File;
+#else
 import sys.io.File;
+#end
 #end
 import openfl.utils.Assets;
 
