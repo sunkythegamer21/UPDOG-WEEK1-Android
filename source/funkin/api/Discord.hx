@@ -1,7 +1,9 @@
 package funkin.api;
 
 import Sys.sleep;
+#if DISCORD_ALLOWED
 import discord_rpc.DiscordRpc;
+#end
 import funkin.states.*;
 #if LUA_ALLOWED
 import llua.Lua;
@@ -47,6 +49,7 @@ class DiscordClient
 
 	public function new()
 	{
+		#if DISCORD_ALLOWED
 		trace("Discord Client starting...");
 		DiscordRpc.start(
 			{
@@ -65,15 +68,19 @@ class DiscordClient
 		}
 
 		DiscordRpc.shutdown();
+		#end
 	}
 
 	public static function shutdown()
 	{
+		#if DISCORD_ALLOWED
 		DiscordRpc.shutdown();
+		#end
 	}
 
 	static function onReady()
 	{
+		#if DISCORD_ALLOWED
 		DiscordRpc.presence(
 			{
 				details: "mod",
@@ -81,6 +88,7 @@ class DiscordClient
 				largeImageKey: 'icon',
 				largeImageText: "mod"
 			});
+		#end
 	}
 
 	static function onError(_code:Int, _message:String)
@@ -95,15 +103,18 @@ class DiscordClient
 
 	public static function initialize()
 	{
+		#if DISCORD_ALLOWED
 		var DiscordDaemon = sys.thread.Thread.create(() -> {
 			new DiscordClient();
 		});
 		trace("Discord Client initialized");
 		isInitialized = true;
+		#end
 	}
 
 	public static function changePresence(details:String, state:Null<String>, ?smallImageKey:String, ?hasStartTimestamp:Bool, ?endTimestamp:Float)
 	{
+		#if DISCORD_ALLOWED
 		var startTimestamp:Float = if (hasStartTimestamp) Date.now().getTime() else 0;
 
 		if (endTimestamp > 0)
@@ -124,6 +135,7 @@ class DiscordClient
 			});
 
 		// trace('Discord RPC Updated. Arguments: $details, $state, $smallImageKey, $hasStartTimestamp, $endTimestamp');
+		#end
 	}
 
 	#if LUA_ALLOWED
