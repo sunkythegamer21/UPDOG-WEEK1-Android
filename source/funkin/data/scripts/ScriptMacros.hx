@@ -98,7 +98,7 @@ class ScriptMacros
 
 							var scriptFile = funkin.data.scripts.FunkinIris.getPath('scripts/menus/' + clName, false);
 
-							var found = sys.FileSystem.exists(scriptFile);
+							var found = #if mobile mobile.vfs.FileSystem.exists(scriptFile) #else sys.FileSystem.exists(scriptFile) #end;
 
 							if (found)
 							{

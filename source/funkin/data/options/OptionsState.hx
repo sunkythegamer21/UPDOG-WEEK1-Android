@@ -48,6 +48,9 @@ class OptionsState extends MusicBeatState
 		[116, 181+75, 1, 'Gameplay'],
 		[116, 181+150, 1, 'Graphics'],
 		[116, 181+225, 1, 'Misc'] // This game is like doing math, it hurts my brain !!
+		#if MOBILE_UI
+		, [116, 181+300, 1, 'Mobile']
+		#end
 	];
 	function changeSel(by = 0, silent = 1) {
 		/*
@@ -158,6 +161,10 @@ class OptionsState extends MusicBeatState
 				openSubState(new GraphicsSettingsSubState());
 			case 4:
 				openSubState(new MiscSubState());
+			#if MOBILE_UI
+			case 5:
+				FlxG.switchState(new touch.TouchOptionsState());
+			#end
 		}
 	}
 

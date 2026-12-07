@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<project>
+<project xmlns:config="http://lime.software/project/1.0.3">
 	<!-- _________________________ Application Settings _________________________ -->
 
 	<app title="Vs. Impostor" file="Vs. Impostor" packageName="com.updog.impostor" package="com.updog.impostor" main="Main" version="0.2.7" company="UpdogTeam" />
@@ -32,6 +32,13 @@
 	<!--Mobile-specific-->
 	<window if="mobile" orientation="landscape" fullscreen="true" width="0" height="0" resizable="false"/>
 
+	<!--Android-specific-->
+	<section if="android">
+		<config:android target-sdk-version="34" />
+		<config:android minimum-sdk-version="21" />
+		<config:android install-location="auto" />
+	</section>
+
 	<!--Switch-specific-->
 	<window if="switch" orientation="landscape" fullscreen="true" width="0" height="0" resizable="true" />
 
@@ -50,10 +57,10 @@
 	<classpath name="source" />
 	
 	<!-- PSYCH ENGINE CUSTOMIZATION -->
-	<define name="MODS_ALLOWED" if="desktop" />
+	<define name="MODS_ALLOWED" if="desktop || mobile" /> <!-- on mobile content/ is read from the APK through mobile.vfs -->
 	<define name="LUA_ALLOWED" if="desktop" />
 	<define name="VIDEOS_ALLOWED" if="cpp" />
-	<define name="DISCORD_ALLOWED" if="cpp"/>
+	<define name="DISCORD_ALLOWED" if="desktop"/>
 
 	<assets path='assets/embeds' 		rename='assets'			embed="true" />
 	<assets path="assets/embeds/songs" rename= "assets/songs" library="songs" embed="true"/>
@@ -116,6 +123,12 @@
 
 	
 	<!-- <define name="DISABLE_TRACES" if="desktop release"/> -->
+
+	<!--On-screen controls (source/touch). Add -DMOBILE_UI to test them on desktop too.-->
+	<haxedef name="MOBILE_UI" if="mobile" />
+
+	<!--trace() is slow on phones (logcat)-->
+	<define name="DISABLE_TRACES" if="mobile release"/>
 
 	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN" />
 

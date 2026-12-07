@@ -61,8 +61,16 @@ using StringTools;
 
 #if sys
 import openfl.media.Sound;
+#if mobile
+import mobile.vfs.FileSystem;
+#else
 import sys.FileSystem;
+#end
+#if mobile
+import mobile.vfs.File;
+#else
 import sys.io.File;
+#end
 #end
 
 // this was neat //probably will rewrite the uhhh sing4 being idle later

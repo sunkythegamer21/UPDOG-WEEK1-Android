@@ -11,8 +11,16 @@ import openfl.utils.Assets as OpenFlAssets;
 import lime.utils.Assets;
 
 #if sys
+#if mobile
+import mobile.vfs.File;
+#else
 import sys.io.File;
+#end
+#if mobile
+import mobile.vfs.FileSystem;
+#else
 import sys.FileSystem;
+#end
 #end
 
 import flixel.graphics.FlxGraphic;
@@ -241,10 +249,11 @@ class Paths
 		var file:String = modsVideo(key);
 		if (FileSystem.exists(file))
 		{
-			return file;
+			// libVLC cannot read from inside the APK: this returns a real file on mobile
+			return mobile.vfs.Vfs.real(file);
 		}
 		#end
-		return '$CORE_DIRECTORY/videos/$key.$VIDEO_EXT';
+		return mobile.vfs.Vfs.real('$CORE_DIRECTORY/videos/$key.$VIDEO_EXT');
 	}
 	
 	inline static public function modTextureAtlas(key:String)
@@ -414,7 +423,7 @@ class Paths
 			localTrackedAssets.push(file);
 			return currentTrackedAssets.get(file);
 		}
-		else if (FileSystem.exists(file)) bitmap = BitmapData.fromFile(file);
+		else if (FileSystem.exists(file)) bitmap = mobile.vfs.Vfs.bitmap(file);
 		else
 		#end
 		{
@@ -428,7 +437,7 @@ class Paths
 			}
 			else if (FileSystem.exists(file))
 			{
-				bitmap = BitmapData.fromFile(file);
+				bitmap = mobile.vfs.Vfs.bitmap(file);
 			}
 			else if (OpenFlAssets.exists(file, IMAGE))
 			{
@@ -451,7 +460,7 @@ class Paths
 		if (bitmap == null)
 		{
 			#if MODS_ALLOWED
-			if (FileSystem.exists(file)) bitmap = BitmapData.fromFile(file);
+			if (FileSystem.exists(file)) bitmap = mobile.vfs.Vfs.bitmap(file);
 			else
 			#end
 			{
@@ -492,7 +501,7 @@ class Paths
 		{
 			if (!currentTrackedSounds.exists(file))
 			{
-				currentTrackedSounds.set(file, Sound.fromFile(file));
+				currentTrackedSounds.set(file, mobile.vfs.Vfs.sound(file));
 			}
 			localTrackedAssets.push(file);
 			return currentTrackedSounds.get(file);
@@ -510,7 +519,7 @@ class Paths
 			retKey = ((path == 'songs') ? 'songs:' : '') + getPath('$retKey.$SOUND_EXT', SOUND, library);
 			if (FileSystem.exists(strip(gottenPath)))
 			{
-				currentTrackedSounds.set(strip(gottenPath), Sound.fromFile(retKey)); // i wish this was on the newer ver of the engine with the new paths
+				currentTrackedSounds.set(strip(gottenPath), mobile.vfs.Vfs.sound(retKey)); // i wish this was on the newer ver of the engine with the new paths
 			}
 			else if (OpenFlAssets.exists(retKey, SOUND))
 			{
@@ -650,7 +659,7 @@ class Paths
 			for (folder in FileSystem.readDirectory(modsFolder))
 			{
 				var path = haxe.io.Path.join([modsFolder, folder]);
-				if (sys.FileSystem.isDirectory(path) && !ignoreModFolders.contains(folder) && !list.contains(folder))
+				if (FileSystem.isDirectory(path) && !ignoreModFolders.contains(folder) && !list.contains(folder))
 				{
 					list.push(folder);
 				}

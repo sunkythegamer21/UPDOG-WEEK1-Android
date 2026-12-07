@@ -51,7 +51,7 @@ class Init extends FlxState
 		// MusicBeatState.transitionInState = funkin.states.transitions.FadeTransition;
 		// MusicBeatState.transitionOutState = funkin.states.transitions.FadeTransition;
 		
-		#if !RELEASE_BUILD
+		#if (!RELEASE_BUILD && !mobile)
 		funkin.plugins.HotReloadPlugin.init();
 		funkin.plugins.StateSwitchPlugin.init();
 		#end

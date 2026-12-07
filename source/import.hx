@@ -13,8 +13,14 @@ import flixel.FlxBasic;
 import flixel.math.FlxPoint;
 import flixel.sound.FlxSound;
 #if sys
+#if mobile
+// the APK has no real content/ or assets/ folders: read them through the virtual file system
+import mobile.vfs.FileSystem;
+import mobile.vfs.File;
+#else
 import sys.io.*;
 import sys.*;
+#end
 #end
 #if DISCORD_ALLOWED
 import funkin.api.Discord;

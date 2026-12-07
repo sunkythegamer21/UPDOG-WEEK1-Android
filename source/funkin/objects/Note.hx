@@ -19,7 +19,11 @@ import funkin.objects.shader.*;
 import funkin.objects.Character;
 import math.Vector3;
 #if sys
+#if mobile
+import mobile.vfs.FileSystem;
+#else
 import sys.FileSystem;
+#end
 #end
 
 using StringTools;

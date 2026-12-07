@@ -31,7 +31,11 @@ import flixel.FlxCamera;
 import flixel.group.FlxSpriteGroup;
 import lime.system.Clipboard;
 #if sys
+#if mobile
+import mobile.vfs.File;
+#else
 import sys.io.File;
+#end
 #end
 import funkin.objects.*;
 import funkin.data.*;

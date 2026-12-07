@@ -2,8 +2,16 @@ package funkin.objects;
 
 import flixel.FlxSprite;
 #if MODS_ALLOWED
+#if mobile
+import mobile.vfs.File;
+#else
 import sys.io.File;
+#end
+#if mobile
+import mobile.vfs.FileSystem;
+#else
 import sys.FileSystem;
+#end
 #end
 import openfl.utils.Assets;
 import haxe.Json;

@@ -1129,7 +1129,7 @@ class PlayState extends MusicBeatState
 				vid.dispose();
 				startAndEnd();
 			});
-			vid.load(fileName);
+			vid.load(mobile.vfs.Vfs.real(fileName));
 			vid.play();
 			return;
 		}

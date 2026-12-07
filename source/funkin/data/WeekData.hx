@@ -1,8 +1,16 @@
 package funkin.data;
 
 #if MODS_ALLOWED
+#if mobile
+import mobile.vfs.File;
+#else
 import sys.io.File;
+#end
+#if mobile
+import mobile.vfs.FileSystem;
+#else
 import sys.FileSystem;
+#end
 #end
 import haxe.Json;
 import funkin.states.*;
@@ -119,7 +127,7 @@ class WeekData
 				{
 					var path = haxe.io.Path.join([Paths.mods(), splitName[0]]);
 					// trace('trying to push: ' + splitName[0]);
-					if (sys.FileSystem.isDirectory(path)
+					if (FileSystem.isDirectory(path)
 						&& !Paths.ignoreModFolders.contains(splitName[0])
 						&& !disabledMods.contains(splitName[0])
 						&& !directories.contains(path + '/'))
@@ -189,7 +197,7 @@ class WeekData
 				for (daWeek in listOfWeeks)
 				{
 					var path:String = directory + daWeek + '.json';
-					if (sys.FileSystem.exists(path))
+					if (FileSystem.exists(path))
 					{
 						addWeek(daWeek, path, directories[i], i, originalLength);
 					}
@@ -198,7 +206,7 @@ class WeekData
 				for (file in FileSystem.readDirectory(directory))
 				{
 					var path = haxe.io.Path.join([directory, file]);
-					if (!sys.FileSystem.isDirectory(path) && file.endsWith('.json'))
+					if (!FileSystem.isDirectory(path) && file.endsWith('.json'))
 					{
 						addWeek(file.substr(0, file.length - 5), path, directories[i], i, originalLength);
 					}
