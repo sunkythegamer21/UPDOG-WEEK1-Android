@@ -72,6 +72,7 @@ class Main extends Sprite
 		#end
 
 		#if MOBILE_UI
+		touch.CrashLog.init();
 		touch.TouchControls.init();
 		#end
 

@@ -210,7 +210,9 @@ void main()
 
 	public function new()
 	{
+		#if !mobile
 		topPrefix = "#version 120\n\n";
+		#end
 		__glSourceDirty = true;
 
 		super();

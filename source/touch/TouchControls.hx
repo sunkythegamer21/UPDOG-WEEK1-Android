@@ -50,6 +50,8 @@ class TouchControls extends Sprite
 	static inline var KEY_DOWN:Int = 40;
 	static inline var KEY_ENTER:Int = 13;
 	static inline var KEY_ESCAPE:Int = 27;
+	static inline var KEY_Q:Int = 81;
+	static inline var KEY_E:Int = 69;
 
 	static inline var MODE_GAME:Int = 1;
 	static inline var MODE_MENU:Int = 2;
@@ -66,6 +68,9 @@ class TouchControls extends Sprite
 	var mode:Int = MODE_MENU;
 	var labelA:TextField;
 	var labelB:TextField;
+	var labelQ:TextField;
+	var labelE:TextField;
+	var wantQE:Bool = false; // Freeplay / Story menu: show the Q and E buttons
 
 	public static function init():Void
 	{
@@ -85,8 +90,12 @@ class TouchControls extends Sprite
 
 		labelA = makeLabel("A");
 		labelB = makeLabel("B");
+		labelQ = makeLabel("Q");
+		labelE = makeLabel("E");
 		addChild(labelA);
 		addChild(labelB);
+		addChild(labelQ);
+		addChild(labelE);
 
 		var st = Lib.current.stage;
 		st.addEventListener(TouchEvent.TOUCH_BEGIN, onTouchBegin);
@@ -239,18 +248,31 @@ class TouchControls extends Sprite
 		return MODE_MENU;
 	}
 
+	function needsQE():Bool
+	{
+		var st = FlxG.state;
+		return st != null && (Std.isOfType(st, funkin.states.FreeplayState) || Std.isOfType(st, funkin.states.StoryMenuState));
+	}
+
 	function onFrame(_):Void
 	{
+		// the controls must always be the top-most thing on the stage (above the game)
+		var par = parent;
+		if (par != null && par.getChildIndex(this) != par.numChildren - 1)
+			par.setChildIndex(this, par.numChildren - 1);
+
 		var m = currentMode();
+		var qe = m == MODE_MENU && needsQE();
 		var sw = Lib.current.stage.stageWidth;
 		var sh = Lib.current.stage.stageHeight;
-		var sig = m + "|" + sw + "x" + sh + "|" + TouchConfig.signature();
+		var sig = m + "|" + qe + "|" + sw + "x" + sh + "|" + TouchConfig.signature();
 
 		if (sig != lastSig)
 		{
 			lastSig = sig;
 			releaseAll(); // never leave a key stuck when the layout changes
 			mode = m;
+			wantQE = qe;
 			layout(sw, sh);
 			dirty = true;
 		}
@@ -282,6 +304,8 @@ class TouchControls extends Sprite
 		buttons = [];
 		labelA.visible = false;
 		labelB.visible = false;
+		labelQ.visible = false;
+		labelE.visible = false;
 
 		var unit = Math.min(sw, sh);
 
@@ -334,6 +358,16 @@ class TouchControls extends Sprite
 
 			placeLabel(labelA, ax + d / 2, ay + d / 2, d);
 			placeLabel(labelB, bx + d / 2, by + d / 2, d);
+
+			// Q / E (change difficulty) in Freeplay and Story Mode, above the A / B cluster
+			if (wantQE)
+			{
+				var qy = by - d * 1.3;
+				add4("keyQ", bx, qy, d, d, KEY_Q, true, 0x5DADE2);
+				add4("keyE", ax, qy - 0.75 * u, d, d, KEY_E, true, 0xF5B041);
+				placeLabel(labelQ, bx + d / 2, qy + d / 2, d);
+				placeLabel(labelE, ax + d / 2, qy - 0.75 * u + d / 2, d);
+			}
 		}
 	}
 
@@ -355,10 +389,14 @@ class TouchControls extends Sprite
 		g.clear();
 		var a = TouchConfig.opacity;
 
+		labelA.alpha = labelB.alpha = labelQ.alpha = labelE.alpha = a;
+		if (a <= 0)
+			return; // fully transparent: buttons keep working, nothing is drawn
+
 		for (b in buttons)
 		{
-			var fillA = b.pressed ? Math.min(1, a + 0.35) : a * 0.45;
-			g.lineStyle(3, b.color, Math.min(1, a + 0.25));
+			var fillA = a * (b.pressed ? 0.9 : 0.4);
+			g.lineStyle(3, b.color, Math.min(1, a * 1.3));
 			g.beginFill(b.color, fillA);
 			if (b.circle)
 				g.drawCircle(b.x + b.w / 2, b.y + b.h / 2, b.w / 2);
@@ -367,10 +405,8 @@ class TouchControls extends Sprite
 			g.endFill();
 			g.lineStyle();
 
-			glyph(g, b, Math.min(1, a + 0.3));
+			glyph(g, b, Math.min(1, a * 1.3));
 		}
-
-		labelA.alpha = labelB.alpha = Math.min(1, a + 0.3);
 	}
 
 	function glyph(g:Graphics, b:Btn, alpha:Float):Void

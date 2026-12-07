@@ -13,7 +13,7 @@ class TouchConfig
 	public static inline var STYLE_BUTTONS:Int = 1; // 4 separate arrow buttons
 
 	public static var style(get, set):Int;
-	public static var opacity(get, set):Float; // 0.10 - 1.00
+	public static var opacity(get, set):Float; // 0.00 - 1.00 (0 = invisible, still active)
 	public static var hitboxHeight(get, set):Float; // 0.30 - 1.00 (fraction of the screen height)
 	public static var buttonScale(get, set):Float; // 0.60 - 1.40
 	public static var haptics(get, set):Bool;
@@ -52,11 +52,11 @@ class TouchConfig
 	}
 
 	static function get_opacity():Float
-		return clamp(read("tc_opacity", 0.55), 0.1, 1.0);
+		return clamp(read("tc_opacity", 0.55), 0.0, 1.0);
 
 	static function set_opacity(v:Float):Float
 	{
-		v = Math.round(clamp(v, 0.1, 1.0) * 100) / 100;
+		v = Math.round(clamp(v, 0.0, 1.0) * 100) / 100;
 		write("tc_opacity", v);
 		return v;
 	}

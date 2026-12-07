@@ -117,6 +117,8 @@
 	<haxedef name="CRASH_HANDLER" if="desktop release"/>
 
 	<haxedef name="HXCPP_CHECK_POINTER" if="CRASH_HANDLER" />
+	<haxedef name="HXCPP_STACK_LINE" if="mobile" />
+	<haxedef name="HXCPP_STACK_TRACE" if="mobile" />
 	<haxedef name="HXCPP_STACK_LINE" if="CRASH_HANDLER" />
 	<haxedef name="HXCPP_STACK_TRACE" if="CRASH_HANDLER" />
 

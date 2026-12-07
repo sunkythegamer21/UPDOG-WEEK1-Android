@@ -30,7 +30,7 @@ class ClientPrefs
 	
 	@saveVar public static var globalAntialiasing:Bool = true;
 	
-	@saveVar public static var lowQuality:Bool = false;
+	@saveVar public static var lowQuality:Bool = #if mobile true #else false #end;
 	
 	@saveVar public static var shaders:Bool = true;
 	
