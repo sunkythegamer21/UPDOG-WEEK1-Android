@@ -63,7 +63,6 @@
 	<define name="DISCORD_ALLOWED" if="desktop"/>
 
 	<assets path='assets/embeds' 		rename='assets'			embed="true" />
-	<assets path="assets/embeds/songs" rename= "assets/songs" library="songs" embed="true"/>
 
 
 
@@ -73,7 +72,7 @@
 	<assets path="assets/videos"        library="videos"        if="VIDEOS_ALLOWED"/>
 
 	<library name="videos"        preload="true" if="VIDEOS_ALLOWED"/>
-	<library name="songs"         preload="true" />
+	
 
 	<assets path='content' embed='false' if="MODS_ALLOWED"/>
 
