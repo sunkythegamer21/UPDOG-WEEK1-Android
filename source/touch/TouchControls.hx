@@ -41,6 +41,16 @@ class TouchControls extends Sprite
 {
 	public static var instance:TouchControls;
 
+	/** Set when the Q / E on-screen button is tapped; Freeplay and Story Mode read it with takeQE(). */
+	static var qeTapped:Bool = false;
+
+	public static function takeQE():Bool
+	{
+		var t = qeTapped;
+		qeTapped = false;
+		return t;
+	}
+
 	/** Set by the options screen to preview/test the gameplay layout. */
 	public static var forceGame:Bool = false;
 
@@ -193,7 +203,8 @@ class TouchControls extends Sprite
 		for (k in released)
 		{
 			down.remove(k);
-			send(false, k);
+			if (k != KEY_Q && k != KEY_E)
+				send(false, k);
 		}
 
 		for (k in want.keys())
@@ -201,7 +212,10 @@ class TouchControls extends Sprite
 			if (!down.exists(k))
 			{
 				down.set(k, true);
-				send(true, k);
+				if (k == KEY_Q || k == KEY_E)
+					qeTapped = true;
+				else
+					send(true, k);
 				vibrate();
 			}
 		}

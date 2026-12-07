@@ -265,7 +265,7 @@ class StoryMenuState extends MusicBeatState
 		{
 			if (controls.UI_LEFT_P) changeWeek(-1);
 			if (controls.UI_RIGHT_P) changeWeek(1);
-			if (FlxG.keys.justPressed.E || FlxG.keys.justPressed.Q) changeDiff();
+			if (FlxG.keys.justPressed.E || FlxG.keys.justPressed.Q #if MOBILE_UI || touch.TouchControls.takeQE() #end) changeDiff();
 			if (controls.ACCEPT) selectWeek();
 			if (controls.BACK) 
 			{

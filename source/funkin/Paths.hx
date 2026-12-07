@@ -413,6 +413,7 @@ class Paths
 	
 	public static function returnGraphic(key:String, ?library:String, ?allowGPU:Bool = true)
 	{
+		#if MOBILE_UI touch.CrashLog.mark('img ' + key); #end
 		var bitmap:BitmapData = null;
 		var file:String = null;
 		
@@ -498,6 +499,7 @@ class Paths
 	
 	public static function returnSound(path:Null<String>, key:String, ?library:String)
 	{
+		#if MOBILE_UI touch.CrashLog.mark('snd ' + path + '/' + key); #end
 		#if MODS_ALLOWED
 		var modLibPath:String = '';
 		if (library != null) modLibPath = '$library';

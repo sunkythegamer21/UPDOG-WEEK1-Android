@@ -437,6 +437,7 @@ class PlayState extends MusicBeatState
 	
 	override public function create()
 	{
+		#if MOBILE_UI touch.CrashLog.mark('PlayState.create start'); #end
 		Paths.clearStoredMemory();
 		
 		skipCountdown = false;
@@ -539,6 +540,7 @@ class PlayState extends MusicBeatState
 		if (SONG.stage == null || SONG.stage.length == 0) SONG.stage = 'stage';
 		curStage = SONG.stage;
 		
+		#if MOBILE_UI touch.CrashLog.mark('stage ' + curStage); #end
 		stage = new Stage(curStage);
 		stageData = stage.stageData;
 		setStageData(stageData); // change to setter
@@ -625,6 +627,7 @@ class PlayState extends MusicBeatState
 			}
 		}
 		
+		#if MOBILE_UI touch.CrashLog.mark('characters'); #end
 		var gfVersion:String = SONG.gfVersion;
 		if (gfVersion == null || gfVersion.length < 1) SONG.gfVersion = gfVersion = 'gf';
 		
@@ -712,7 +715,9 @@ class PlayState extends MusicBeatState
 		
 		meta = Metadata.getSong();
 		
+		#if MOBILE_UI touch.CrashLog.mark('generateSong'); #end
 		generateSong(SONG.song);
+		#if MOBILE_UI touch.CrashLog.mark('generateSong done'); #end
 		modManager = new ModManager(this);
 		setOnHScripts("modManager", modManager);
 		
@@ -750,6 +755,7 @@ class PlayState extends MusicBeatState
 		FlxG.fixedTimestep = false;
 		moveCameraSection();
 		
+		#if MOBILE_UI touch.CrashLog.mark('hud'); #end
 		botplayTxt = new FlxText(400, 525, FlxG.width - 800, "BOTPLAY", 32);
 		botplayTxt.setFormat(Paths.font("liber.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		botplayTxt.scrollFactor.set();

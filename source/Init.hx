@@ -37,6 +37,20 @@ class Init extends FlxState
 		
 		ClientPrefs.loadPrefs();
 		
+		#if mobile
+		// one-time: heavy full-screen shaders crash / lag on phones, so start with them off (can be re-enabled in Options)
+		if (FlxG.save.data.mobileDefaultsV2 != true)
+		{
+			ClientPrefs.shaders = false;
+			ClientPrefs.lowQuality = true;
+			FlxG.save.data.mobileDefaultsV2 = true;
+			ClientPrefs.saveSettings();
+			FlxG.save.flush();
+		}
+		
+		FlxG.signals.preStateCreate.add(s -> touch.CrashLog.mark('state ' + Type.getClassName(Type.getClass(s))));
+		#end
+		
 		funkin.data.Highscore.load();
 		
 		funkin.objects.video.FunkinVideoSprite.init();
