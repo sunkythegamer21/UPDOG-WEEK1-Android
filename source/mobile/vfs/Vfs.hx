@@ -22,6 +22,7 @@ class Vfs
 	static var built:Bool = false;
 	static var fileSet:Map<String, String> = new Map(); // normalised path -> real asset id (may carry a "library:" prefix)
 	static var dirs:Map<String, Array<String>> = new Map();
+	static var lower:Map<String, String> = new Map(); // lowercase path -> real path (the APK is case sensitive, the mod was made on Windows)
 
 	/** Normalises a path so it matches the ids in the asset manifest. */
 	public static function norm(p:String):String
@@ -38,6 +39,15 @@ class Vfs
 		while (p.length > 1 && p.endsWith('/'))
 			p = p.substr(0, p.length - 1);
 		return p;
+	}
+
+	/** Returns the path as it is really spelled inside the APK (exact match first, then ignoring case). */
+	static function resolve(p:String):String
+	{
+		if (fileSet.exists(p) || dirs.exists(p))
+			return p;
+		var l = lower.get(p.toLowerCase());
+		return l != null ? l : p;
 	}
 
 	static function addChild(parent:String, name:String):Void
@@ -71,6 +81,8 @@ class Vfs
 			{
 				addChild(parent, parts[i]);
 				parent = (parent == '') ? parts[i] : parent + '/' + parts[i];
+				if (!lower.exists(parent.toLowerCase()))
+					lower.set(parent.toLowerCase(), parent);
 			}
 		}
 	}
@@ -78,13 +90,13 @@ class Vfs
 	public static function isPacked(path:String):Bool
 	{
 		build();
-		return fileSet.exists(norm(path));
+		return fileSet.exists(resolve(norm(path)));
 	}
 
 	public static function exists(path:String):Bool
 	{
 		build();
-		var p = norm(path);
+		var p = resolve(norm(path));
 		if (fileSet.exists(p) || dirs.exists(p))
 			return true;
 		return sys.FileSystem.exists(path);
@@ -93,7 +105,7 @@ class Vfs
 	public static function isDirectory(path:String):Bool
 	{
 		build();
-		var p = norm(path);
+		var p = resolve(norm(path));
 		if (dirs.exists(p))
 			return true;
 		if (fileSet.exists(p))
@@ -104,7 +116,7 @@ class Vfs
 	public static function readDirectory(path:String):Array<String>
 	{
 		build();
-		var p = norm(path);
+		var p = resolve(norm(path));
 		var out:Array<String> = [];
 		var packed = dirs.get(p);
 		if (packed != null)
@@ -122,7 +134,7 @@ class Vfs
 	public static function getBytes(path:String):Bytes
 	{
 		build();
-		var p = norm(path);
+		var p = resolve(norm(path));
 		if (fileSet.exists(p))
 			return Assets.getBytes(fileSet.get(p));
 		return sys.io.File.getBytes(path);
@@ -131,7 +143,7 @@ class Vfs
 	public static function getContent(path:String):String
 	{
 		build();
-		var p = norm(path);
+		var p = resolve(norm(path));
 		if (fileSet.exists(p))
 			return Assets.getText(fileSet.get(p));
 		return sys.io.File.getContent(path);
@@ -142,7 +154,7 @@ class Vfs
 	{
 		#if mobile
 		build();
-		var p = norm(path);
+		var p = resolve(norm(path));
 		if (fileSet.exists(p))
 		{
 			var img = lime.graphics.Image.fromBytes(Assets.getBytes(fileSet.get(p)));
@@ -157,7 +169,7 @@ class Vfs
 	{
 		#if mobile
 		build();
-		var p = norm(path);
+		var p = resolve(norm(path));
 		if (fileSet.exists(p))
 			return Sound.fromAudioBuffer(lime.media.AudioBuffer.fromBytes(Assets.getBytes(fileSet.get(p))));
 		#end
@@ -172,7 +184,7 @@ class Vfs
 	{
 		#if mobile
 		build();
-		var p = norm(path);
+		var p = resolve(norm(path));
 		if (!fileSet.exists(p))
 			return path;
 
