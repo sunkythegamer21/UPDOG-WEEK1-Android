@@ -2,6 +2,8 @@ package touch;
 
 import flixel.FlxG;
 import openfl.Lib;
+import openfl.display.Bitmap;
+import openfl.display.BitmapData;
 import openfl.display.Graphics;
 import openfl.display.Sprite;
 import openfl.events.Event;
@@ -12,6 +14,12 @@ import openfl.text.TextFieldAutoSize;
 import openfl.text.TextFormat;
 import openfl.ui.Multitouch;
 import openfl.ui.MultitouchInputMode;
+
+@:bitmap("source/touch/img/arrow.png") private class ArrowImg extends BitmapData {}
+@:bitmap("source/touch/img/accept.png") private class AcceptImg extends BitmapData {}
+@:bitmap("source/touch/img/back.png") private class BackImg extends BitmapData {}
+@:bitmap("source/touch/img/diff_minus.png") private class DiffMinusImg extends BitmapData {}
+@:bitmap("source/touch/img/diff_plus.png") private class DiffPlusImg extends BitmapData {}
 
 private typedef Btn =
 {
@@ -24,6 +32,7 @@ private typedef Btn =
 	var circle:Bool;
 	var color:Int;
 	var pressed:Bool;
+	var img:Sprite; // menu buttons use the artwork instead of vector shapes (null = vector)
 }
 
 /**
@@ -66,8 +75,8 @@ class TouchControls extends Sprite
 	static inline var MODE_GAME:Int = 1;
 	static inline var MODE_MENU:Int = 2;
 
-	// FNF note colours: left, down, up, right
-	static var LANE_COLORS:Array<Int> = [0xC24B99, 0x00FFFF, 0x12FA05, 0xF9393F];
+	// hitbox lane colours: left, down, up, right
+	static var LANE_COLORS:Array<Int> = [0xE3C5E5, 0xC5D5E5, 0xC7E5C5, 0xE9C1E8];
 	static var LANE_KEYS:Array<Int> = [KEY_LEFT, KEY_DOWN, KEY_UP, KEY_RIGHT];
 
 	var points:Map<Int, {x:Float, y:Float}> = new Map();
@@ -76,10 +85,7 @@ class TouchControls extends Sprite
 	var lastSig:String = "";
 	var dirty:Bool = true;
 	var mode:Int = MODE_MENU;
-	var labelA:TextField;
-	var labelB:TextField;
-	var labelQ:TextField;
-	var labelE:TextField;
+	var images:Array<Sprite> = [];
 	var wantQE:Bool = false; // Freeplay / Story menu: show the Q and E buttons
 
 	public static function init():Void
@@ -98,33 +104,12 @@ class TouchControls extends Sprite
 
 		Multitouch.inputMode = MultitouchInputMode.TOUCH_POINT;
 
-		labelA = makeLabel("A");
-		labelB = makeLabel("B");
-		labelQ = makeLabel("Q");
-		labelE = makeLabel("E");
-		addChild(labelA);
-		addChild(labelB);
-		addChild(labelQ);
-		addChild(labelE);
-
 		var st = Lib.current.stage;
 		st.addEventListener(TouchEvent.TOUCH_BEGIN, onTouchBegin);
 		st.addEventListener(TouchEvent.TOUCH_MOVE, onTouchMove);
 		st.addEventListener(TouchEvent.TOUCH_END, onTouchEnd);
 		st.addEventListener(Event.DEACTIVATE, onDeactivate);
 		st.addEventListener(Event.ENTER_FRAME, onFrame);
-	}
-
-	function makeLabel(text:String):TextField
-	{
-		var t = new TextField();
-		t.selectable = false;
-		t.mouseEnabled = false;
-		t.autoSize = TextFieldAutoSize.LEFT;
-		t.defaultTextFormat = new TextFormat(null, 32, 0xFFFFFF, true);
-		t.text = text;
-		t.visible = false;
-		return t;
 	}
 
 	// ------------------------------------------------------------------ input
@@ -298,6 +283,25 @@ class TouchControls extends Sprite
 		}
 	}
 
+	/** Adds an artwork button: the image is scaled to w x h and rotated by `deg` around its centre. */
+	function addImg(id:String, x:Float, y:Float, w:Float, h:Float, key:Int, data:BitmapData, deg:Float):Void
+	{
+		add4(id, x, y, w, h, key, false, 0xFFFFFF);
+		var holder = new Sprite();
+		var bm = new Bitmap(data, openfl.display.PixelSnapping.NEVER, true);
+		bm.x = -data.width / 2;
+		bm.y = -data.height / 2;
+		holder.addChild(bm);
+		holder.scaleX = w / data.width;
+		holder.scaleY = h / data.height;
+		holder.rotation = deg;
+		holder.x = x + w / 2;
+		holder.y = y + h / 2;
+		addChild(holder);
+		images.push(holder);
+		buttons[buttons.length - 1].img = holder;
+	}
+
 	function add4(id:String, x:Float, y:Float, w:Float, h:Float, key:Int, circle:Bool, color:Int):Void
 	{
 		buttons.push({
@@ -309,17 +313,18 @@ class TouchControls extends Sprite
 			key: key,
 			circle: circle,
 			color: color,
-			pressed: false
+			pressed: false,
+			img: null
 		});
 	}
 
 	function layout(sw:Float, sh:Float):Void
 	{
 		buttons = [];
-		labelA.visible = false;
-		labelB.visible = false;
-		labelQ.visible = false;
-		labelE.visible = false;
+		for (im in images)
+			if (im.parent != null)
+				removeChild(im);
+		images = [];
 
 		var unit = Math.min(sw, sh);
 
@@ -331,10 +336,10 @@ class TouchControls extends Sprite
 
 			if (TouchConfig.style == TouchConfig.STYLE_HITBOX)
 			{
-				var h = sh * TouchConfig.hitboxHeight;
+				// the 4 lanes always cover the whole screen
 				var w = sw / 4;
 				for (i in 0...4)
-					add4("lane" + i, i * w, sh - h, w, h, LANE_KEYS[i], false, LANE_COLORS[i]);
+					add4("lane" + i, i * w, 0, w, sh, LANE_KEYS[i], false, LANE_COLORS[i]);
 			}
 			else
 			{
@@ -352,13 +357,13 @@ class TouchControls extends Sprite
 			var m = u * 0.4;
 			var swap = TouchConfig.swapPad;
 
-			// D-pad
+			// D-pad: one arrow picture, rotated for each direction
 			var cx = swap ? sw - m - 1.5 * u : m + 1.5 * u;
 			var cy = sh - m - 1.5 * u;
-			add4("up", cx - u / 2, cy - 1.5 * u, u, u, KEY_UP, false, 0xFFFFFF);
-			add4("down", cx - u / 2, cy + 0.5 * u, u, u, KEY_DOWN, false, 0xFFFFFF);
-			add4("left", cx - 1.5 * u, cy - u / 2, u, u, KEY_LEFT, false, 0xFFFFFF);
-			add4("right", cx + 0.5 * u, cy - u / 2, u, u, KEY_RIGHT, false, 0xFFFFFF);
+			addImg("up", cx - u / 2, cy - 1.5 * u, u, u, KEY_UP, arrowImg(), 0);
+			addImg("down", cx - u / 2, cy + 0.5 * u, u, u, KEY_DOWN, arrowImg(), 180);
+			addImg("left", cx - 1.5 * u, cy - u / 2, u, u, KEY_LEFT, arrowImg(), 270);
+			addImg("right", cx + 0.5 * u, cy - u / 2, u, u, KEY_RIGHT, arrowImg(), 90);
 
 			// A (accept) / B (back)
 			var d = u * 1.25;
@@ -367,33 +372,43 @@ class TouchControls extends Sprite
 			var ay = sh - m - d;
 			var bx = ox;
 			var by = ay - 0.75 * u;
-			add4("accept", ax, ay, d, d, KEY_ENTER, true, 0x58D68D);
-			add4("back", bx, by, d, d, KEY_ESCAPE, true, 0xE74C3C);
+			addImg("accept", ax, ay, d, d, KEY_ENTER, acceptImg(), 0);
+			addImg("back", bx, by, d, d, KEY_ESCAPE, backImg(), 0);
 
-			placeLabel(labelA, ax + d / 2, ay + d / 2, d);
-			placeLabel(labelB, bx + d / 2, by + d / 2, d);
-
-			// Q / E (change difficulty) in Freeplay and Story Mode, above the A / B cluster
+			// Difficulty + (E) / Difficulty - (Q) in Freeplay and Story Mode, stacked above the A / B cluster
 			if (wantQE)
 			{
-				var qy = by - d * 1.3;
-				add4("keyQ", bx, qy, d, d, KEY_Q, true, 0x5DADE2);
-				add4("keyE", ax, qy - 0.75 * u, d, d, KEY_E, true, 0xF5B041);
-				placeLabel(labelQ, bx + d / 2, qy + d / 2, d);
-				placeLabel(labelE, ax + d / 2, qy - 0.75 * u + d / 2, d);
+				var qw = 2.6 * u;
+				var qh = qw * 191 / 461;
+				var gap = u * 0.2;
+				var ey = by - gap - qh;
+				var qy = ey - gap - qh;
+				addImg("keyQ", ox, qy, qw, qh, KEY_Q, diffMinusImg(), 0);
+				addImg("keyE", ox, ey, qw, qh, KEY_E, diffPlusImg(), 0);
 			}
 		}
 	}
 
-	function placeLabel(t:TextField, cx:Float, cy:Float, size:Float):Void
-	{
-		var fmt = new TextFormat(null, Std.int(size * 0.5), 0xFFFFFF, true);
-		t.defaultTextFormat = fmt;
-		t.setTextFormat(fmt);
-		t.x = cx - t.width / 2;
-		t.y = cy - t.height / 2;
-		t.visible = true;
-	}
+	static var _arrow:BitmapData;
+	static var _accept:BitmapData;
+	static var _back:BitmapData;
+	static var _diffMinus:BitmapData;
+	static var _diffPlus:BitmapData;
+
+	static function arrowImg():BitmapData
+		return _arrow != null ? _arrow : (_arrow = new ArrowImg(0, 0));
+
+	static function acceptImg():BitmapData
+		return _accept != null ? _accept : (_accept = new AcceptImg(0, 0));
+
+	static function backImg():BitmapData
+		return _back != null ? _back : (_back = new BackImg(0, 0));
+
+	static function diffMinusImg():BitmapData
+		return _diffMinus != null ? _diffMinus : (_diffMinus = new DiffMinusImg(0, 0));
+
+	static function diffPlusImg():BitmapData
+		return _diffPlus != null ? _diffPlus : (_diffPlus = new DiffPlusImg(0, 0));
 
 	// ---------------------------------------------------------------- drawing
 
@@ -403,12 +418,33 @@ class TouchControls extends Sprite
 		g.clear();
 		var a = TouchConfig.opacity;
 
-		labelA.alpha = labelB.alpha = labelQ.alpha = labelE.alpha = a;
+		for (b in buttons)
+		{
+			if (b.img != null)
+			{
+				b.img.visible = a > 0;
+				b.img.alpha = b.pressed ? Math.min(1, a + 0.35) : a;
+			}
+		}
 		if (a <= 0)
 			return; // fully transparent: buttons keep working, nothing is drawn
 
 		for (b in buttons)
 		{
+			if (b.img != null)
+				continue;
+
+			if (StringTools.startsWith(b.id, "lane"))
+			{
+				// hitbox lane: flat translucent column with a thin darker edge, so the game stays visible
+				g.lineStyle(2, darker(b.color), Math.min(1, a * 0.9));
+				g.beginFill(b.color, a * (b.pressed ? 0.55 : 0.28));
+				g.drawRect(b.x, b.y, b.w, b.h);
+				g.endFill();
+				g.lineStyle();
+				continue;
+			}
+
 			var fillA = a * (b.pressed ? 0.9 : 0.4);
 			g.lineStyle(3, b.color, Math.min(1, a * 1.3));
 			g.beginFill(b.color, fillA);
@@ -421,6 +457,14 @@ class TouchControls extends Sprite
 
 			glyph(g, b, Math.min(1, a * 1.3));
 		}
+	}
+
+	static function darker(c:Int):Int
+	{
+		var r = Std.int(((c >> 16) & 0xFF) * 0.75);
+		var gr = Std.int(((c >> 8) & 0xFF) * 0.75);
+		var bl = Std.int((c & 0xFF) * 0.75);
+		return (r << 16) | (gr << 8) | bl;
 	}
 
 	function glyph(g:Graphics, b:Btn, alpha:Float):Void

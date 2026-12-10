@@ -13,13 +13,12 @@ class TouchOptionsState extends MusicBeatState
 {
 	static inline var ROW_H:Int = 46;
 	static inline var TOP:Int = 95;
-	static inline var VALUE_ROWS:Int = 8; // rows 0-7 are values, the last two are actions
+	static inline var VALUE_ROWS:Int = 7; // rows 0-6 are values, the last two are actions
 
 	var labels:Array<String> = [
 		'Screen Size',
 		'Control Style',
 		'Opacity',
-		'Hitbox Height',
 		'Button Size',
 		'Vibration',
 		'Menu Pad',
@@ -89,11 +88,10 @@ class TouchOptionsState extends MusicBeatState
 		values[0].text = Math.round(TouchConfig.screenScale * 100) + '%';
 		values[1].text = TouchConfig.style == TouchConfig.STYLE_HITBOX ? 'HITBOX' : 'BUTTONS';
 		values[2].text = Math.round(TouchConfig.opacity * 100) + '%';
-		values[3].text = Math.round(TouchConfig.hitboxHeight * 100) + '%';
-		values[4].text = Math.round(TouchConfig.buttonScale * 100) + '%';
-		values[5].text = TouchConfig.haptics ? 'ON' : 'OFF';
-		values[6].text = TouchConfig.menuPad ? 'ON' : 'OFF';
-		values[7].text = TouchConfig.swapPad ? 'RIGHT' : 'LEFT';
+		values[3].text = Math.round(TouchConfig.buttonScale * 100) + '%';
+		values[4].text = TouchConfig.haptics ? 'ON' : 'OFF';
+		values[5].text = TouchConfig.menuPad ? 'ON' : 'OFF';
+		values[6].text = TouchConfig.swapPad ? 'RIGHT' : 'LEFT';
 
 		for (i in 0...names.length)
 		{
@@ -127,14 +125,12 @@ class TouchOptionsState extends MusicBeatState
 			case 2:
 				TouchConfig.opacity = TouchConfig.opacity + dir * 0.05;
 			case 3:
-				TouchConfig.hitboxHeight = TouchConfig.hitboxHeight + dir * 0.05;
-			case 4:
 				TouchConfig.buttonScale = TouchConfig.buttonScale + dir * 0.1;
-			case 5:
+			case 4:
 				TouchConfig.haptics = !TouchConfig.haptics;
-			case 6:
+			case 5:
 				TouchConfig.menuPad = !TouchConfig.menuPad;
-			case 7:
+			case 6:
 				TouchConfig.swapPad = !TouchConfig.swapPad;
 			default:
 				return;
@@ -147,9 +143,9 @@ class TouchOptionsState extends MusicBeatState
 	{
 		switch (curSelected)
 		{
-			case 8:
+			case 7:
 				setTesting(true);
-			case 9:
+			case 8:
 				TouchConfig.reset();
 				applyScreenScale();
 				refreshValues();
