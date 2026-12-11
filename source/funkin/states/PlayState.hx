@@ -1481,6 +1481,7 @@ class PlayState extends MusicBeatState
 	
 	function startSong():Void
 	{
+		#if MOBILE_UI touch.CrashLog.mark('song started'); touch.CrashLog.enabled = false; #end
 		startingSong = false;
 		
 		previousFrameTime = FlxG.game.ticks;

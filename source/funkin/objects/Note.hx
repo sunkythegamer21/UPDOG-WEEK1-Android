@@ -118,6 +118,7 @@ class Note extends FlxSprite
 	public var eventVal2:String = '';
 
 	public var colorSwap:ColorSwap;
+	var lastCsShader:funkin.objects.shader.ColorSwap.ColorSwapShader; // the pooled shader we assigned last (lets scripts keep their own custom shader)
 	public var inEditor:Bool = false;
 	public var skipScale:Bool = false;
 	public var gfNote:Bool = false;
@@ -355,8 +356,8 @@ class Note extends FlxSprite
 		if (noteData > -1)
 		{
 			texture = '';
-			colorSwap = new ColorSwap();
-			shader = colorSwap.shader;
+			colorSwap = new ColorSwap(true);
+			shader = lastCsShader = colorSwap.shader;
 
 			x += swagWidth * (noteData % keys);
 			if (!isSustainNote)
@@ -613,6 +614,19 @@ class Note extends FlxSprite
 		}
 	}
 
+	/** The pooled shader depends on hue/sat/brightness/alpha/flash, so re-pick it whenever those changed. */
+	inline function syncShader():Void
+	{
+		if (colorSwap != null && (shader == null || shader == lastCsShader))
+			shader = lastCsShader = colorSwap.shader;
+	}
+
+	override function draw()
+	{
+		syncShader(); // flash may have been changed by a modchart after update()
+		super.draw();
+	}
+
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
@@ -627,6 +641,7 @@ class Note extends FlxSprite
 		}
 
 		colorSwap.daAlpha = (alphaMod * alphaMod2) * (playField?.baseAlpha ?? 1);
+		syncShader();
 
 		var actualHitbox:Float = hitbox * earlyHitMult;
 		/*if(mustPress){

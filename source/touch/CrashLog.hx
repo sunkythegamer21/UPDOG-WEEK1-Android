@@ -19,13 +19,16 @@ class CrashLog
 	static var inited:Bool = false;
 	static var out:sys.io.FileOutput;
 
+	/** Breadcrumbs are switched off while a song is playing so there is no disk I/O during gameplay. */
+	public static var enabled:Bool = true;
+
 	/**
 	 * Breadcrumbs: every mark is flushed to disk right away, so if the OS kills the app (out of memory,
 	 * native crash) the next launch can show the last thing that was happening.
 	 */
 	public static function mark(s:String):Void
 	{
-		if (out == null)
+		if (out == null || !enabled)
 			return;
 		try
 		{

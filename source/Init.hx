@@ -48,7 +48,28 @@ class Init extends FlxState
 			FlxG.save.flush();
 		}
 		
-		FlxG.signals.preStateCreate.add(s -> touch.CrashLog.mark('state ' + Type.getClassName(Type.getClass(s))));
+		// one-time: a 120 Hz phone made the game aim for 120 fps; a steady 60 is much smoother (changeable in Options)
+		if (FlxG.save.data.mobileDefaultsV3 != true)
+		{
+			ClientPrefs.framerate = 60;
+			FlxG.drawFramerate = 60;
+			FlxG.updateFramerate = 60;
+			FlxG.save.data.mobileDefaultsV3 = true;
+			ClientPrefs.saveSettings();
+			FlxG.save.flush();
+		}
+
+		FlxG.signals.preStateCreate.add(s ->
+		{
+			touch.CrashLog.enabled = true;
+			touch.CrashLog.mark('state ' + Type.getClassName(Type.getClass(s)));
+		});
+		#end
+
+		#if (mobile && cpp)
+		// fewer, bigger garbage collections: the game allocates little per frame, so collect only when ~96 MB of room is used
+		cpp.NativeGc.setMinimumFreeSpace(96 * 1024 * 1024);
+		cpp.NativeGc.setTargetFreeSpacePercentage(50);
 		#end
 		
 		funkin.data.Highscore.load();

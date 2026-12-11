@@ -4,6 +4,11 @@ name: Android APK
 # or it runs automatically on every push to the android-port branch.
 on:
   workflow_dispatch:
+    inputs:
+      debug:
+        description: "Debug build (readable crash errors, but slower)"
+        type: boolean
+        default: false
   push:
     branches: [android-port]
 
@@ -66,7 +71,7 @@ jobs:
           haxelib run lime config ANDROID_SETUP true
 
       - name: Build APK
-        run: haxelib run lime build android -release -arm64
+        run: haxelib run lime build android -release -arm64 ${{ inputs.debug && '-DMOBILE_DEBUG' || '' }}
 
       - name: Collect APK
         run: |

@@ -117,9 +117,10 @@
 	<haxedef name="CRASH_HANDLER" if="desktop release"/>
 
 	<haxedef name="HXCPP_CHECK_POINTER" if="CRASH_HANDLER" />
-	<haxedef name="HXCPP_CHECK_POINTER" if="mobile" /> <!-- null access becomes a readable exception instead of a silent native crash; remove when stable -->
-	<haxedef name="HXCPP_STACK_LINE" if="mobile" />
-	<haxedef name="HXCPP_STACK_TRACE" if="mobile" />
+	<!-- Debug-only on phones (they slow the game down): build with -DMOBILE_DEBUG to get readable crash errors -->
+	<haxedef name="HXCPP_CHECK_POINTER" if="mobile MOBILE_DEBUG" />
+	<haxedef name="HXCPP_STACK_LINE" if="mobile MOBILE_DEBUG" />
+	<haxedef name="HXCPP_STACK_TRACE" if="mobile MOBILE_DEBUG" />
 	<haxedef name="HXCPP_STACK_LINE" if="CRASH_HANDLER" />
 	<haxedef name="HXCPP_STACK_TRACE" if="CRASH_HANDLER" />
 

@@ -4,7 +4,18 @@ import flixel.system.FlxAssets.FlxShader;
 
 class ColorSwap
 {
-	public var shader(default, null):ColorSwapShader = new ColorSwapShader();
+	/**
+	 * shared = true: instead of owning a shader, the ColorSwap borrows one from a pool keyed by its current
+	 * values (hue / saturation / brightness / alpha / flash). Notes with the same values then use the SAME shader
+	 * instance, so Flixel can draw them in one batch and no new shader has to be built for every note.
+	 */
+	public var shared(default, null):Bool = false;
+
+	var _own:ColorSwapShader;
+	var _cur:ColorSwapShader;
+	var _dirty:Bool = true;
+
+	public var shader(get, never):ColorSwapShader;
 	public var hue(default, set):Float = 0;
 	public var saturation(default, set):Float = 0;
 	public var brightness(default, set):Float = 0;
@@ -13,47 +24,115 @@ class ColorSwap
 
 	private function set_daAlpha(value:Float)
 	{
+		if (value != daAlpha)
+			_dirty = true;
 		daAlpha = value;
-		shader.daAlpha.value[0] = daAlpha;
-		// trace(daAlpha);
-		// what
+		if (!shared)
+			_own.daAlpha.value[0] = daAlpha;
 		return daAlpha;
 	}
 
 	private function set_flash(value:Float)
 	{
+		if (value != flash)
+			_dirty = true;
 		flash = value;
-		shader.flash.value[0] = flash;
+		if (!shared)
+			_own.flash.value[0] = flash;
 		return flash;
 	}
 
 	private function set_hue(value:Float)
 	{
+		if (value != hue)
+			_dirty = true;
 		hue = value;
-		shader.uTime.value[0] = hue;
+		if (!shared)
+			_own.uTime.value[0] = hue;
 		return hue;
 	}
 
 	private function set_saturation(value:Float)
 	{
+		if (value != saturation)
+			_dirty = true;
 		saturation = value;
-		shader.uTime.value[1] = saturation;
+		if (!shared)
+			_own.uTime.value[1] = saturation;
 		return saturation;
 	}
 
 	private function set_brightness(value:Float)
 	{
+		if (value != brightness)
+			_dirty = true;
 		brightness = value;
-		shader.uTime.value[2] = brightness;
+		if (!shared)
+			_own.uTime.value[2] = brightness;
 		return brightness;
 	}
 
-	public function new()
+	function get_shader():ColorSwapShader
 	{
-		shader.uTime.value = [0, 0, 0];
-		shader.daAlpha.value = [1];
-		shader.flash.value = [0];
-		shader.awesomeOutline.value = [false];
+		if (!shared)
+			return _own;
+		if (_dirty || _cur == null)
+		{
+			_cur = acquire();
+			_dirty = false;
+		}
+		return _cur;
+	}
+
+	// pool: hue/sat/brightness -> (alpha/flash -> shader)
+	static var pool:Map<Int, Map<Int, ColorSwapShader>> = new Map();
+
+	static inline function q(v:Float, scale:Float):Int
+	{
+		var i = Math.round(v * scale) + 512;
+		return i < 0 ? 0 : (i > 1023 ? 1023 : i);
+	}
+
+	function acquire():ColorSwapShader
+	{
+		// hue in whole degrees, saturation / brightness in whole percent: exactly what the options can produce
+		var base = q(hue, 360) | (q(saturation, 100) << 10) | (q(brightness, 100) << 20);
+		var inner = pool.get(base);
+		if (inner == null)
+		{
+			inner = new Map();
+			pool.set(base, inner);
+		}
+
+		// alpha and flash in steps of 1/64 (invisible difference)
+		var ai = Math.round(Math.min(Math.max(daAlpha, 0), 2) * 64);
+		var fi = Math.round(Math.min(Math.max(flash, 0), 2) * 64);
+		var key = ai * 129 + fi;
+
+		var sh = inner.get(key);
+		if (sh == null)
+		{
+			sh = new ColorSwapShader();
+			sh.uTime.value = [hue, saturation, brightness];
+			sh.daAlpha.value = [daAlpha];
+			sh.flash.value = [flash];
+			sh.awesomeOutline.value = [false];
+			inner.set(key, sh);
+		}
+		return sh;
+	}
+
+	public function new(shared:Bool = false)
+	{
+		this.shared = shared;
+		if (shared)
+			return;
+
+		_own = new ColorSwapShader();
+		_own.uTime.value = [0, 0, 0];
+		_own.daAlpha.value = [1];
+		_own.flash.value = [0];
+		_own.awesomeOutline.value = [false];
 	}
 }
 
@@ -144,23 +223,26 @@ class ColorSwapShader extends FlxShader
 		{
 			vec4 color = flixel_texture2D(bitmap, openfl_TextureCoordv);
 
-			vec4 swagColor = vec4(rgb2hsv(vec3(color[0], color[1], color[2])), color[3]);
-
-			// [0] is the hue???
-			swagColor[0] = swagColor[0] + uTime[0];
-			swagColor[1] = swagColor[1] + uTime[1];
-			swagColor[2] = swagColor[2] * (1.0 + uTime[2]);
-			
-			if(swagColor[1] < 0.0)
+			if (uTime[0] != 0.0 || uTime[1] != 0.0 || uTime[2] != 0.0)
 			{
-				swagColor[1] = 0.0;
-			}
-			else if(swagColor[1] > 1.0)
-			{
-				swagColor[1] = 1.0;
-			}
+				vec4 swagColor = vec4(rgb2hsv(vec3(color[0], color[1], color[2])), color[3]);
 
-			color = vec4(hsv2rgb(vec3(swagColor[0], swagColor[1], swagColor[2])), swagColor[3]);
+				// [0] is the hue???
+				swagColor[0] = swagColor[0] + uTime[0];
+				swagColor[1] = swagColor[1] + uTime[1];
+				swagColor[2] = swagColor[2] * (1.0 + uTime[2]);
+
+				if(swagColor[1] < 0.0)
+				{
+					swagColor[1] = 0.0;
+				}
+				else if(swagColor[1] > 1.0)
+				{
+					swagColor[1] = 1.0;
+				}
+
+				color = vec4(hsv2rgb(vec3(swagColor[0], swagColor[1], swagColor[2])), swagColor[3]);
+			}
 
 			if (awesomeOutline)
 			{
