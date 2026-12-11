@@ -21,6 +21,27 @@ class SusHUD extends BaseHUD
 	var showCombo:Bool = true;
 	var ratingText:FlxText;
 	var ratingScores:FlxTypedGroup<FlxText>;
+	var digitPool:Array<Array<FlxText>> = [];
+	var ratingTexts:Map<String, FlxText> = new Map();
+
+	function getRatingText(word:String):FlxText
+	{
+		var t = ratingTexts.get(word);
+		if (t == null)
+		{
+			t = new FlxText(ratingText.x, ratingText.y, FlxG.width, word);
+			t.setFormat(Paths.font("bahn.ttf"), 48, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			t.screenCenter(X);
+			t.antialiasing = ClientPrefs.globalAntialiasing;
+			t.borderSize = 2.5;
+			t.alpha = 0;
+			t.drawFrame(true);
+			insert(members.indexOf(scoreTxt), t);
+			ratingTexts.set(word, t);
+		}
+		return t;
+	}
+
 	
 	override function init()
 	{
@@ -75,12 +96,25 @@ class SusHUD extends BaseHUD
 		ratingScores = new FlxTypedGroup();
 		insert(members.indexOf(ratingText), ratingScores);
 		
-		for (i in 0...3)
+		// one pre-rendered text per digit (3 copies each): changing a FlxText's text re-renders its bitmap
+		// and uploads it to the GPU, which causes a visible hitch on every note hit on phones
+		for (d in 0...10)
 		{
-			final num = ratingScores.recycle(FlxText, setupScoreNum);
-			ratingScores.add(num);
-			num.kill();
+			digitPool.push([]);
+			for (k in 0...3)
+			{
+				final num = setupScoreNum();
+				num.text = Std.string(d);
+				num.drawFrame(true);
+				num.kill();
+				ratingScores.add(num);
+				digitPool[d].push(num);
+			}
 		}
+		// same for the rating word: one pre-rendered text per word
+		ratingTexts.set('', ratingText);
+		for (w in customTextMap)
+			getRatingText(w);
 		
 		onUpdateScore({score: 0, accuracy: 0, misses: 0});
 		
@@ -197,6 +231,7 @@ class SusHUD extends BaseHUD
 	override function popUpScore(ratingName:String, combo:Int)
 	{
 		FlxTween.cancelTweensOf(ratingText, ['scale.x', 'scale.y', 'alpha']);
+		ratingText.alpha = 0;
 		
 		ratingScores.forEachAlive(text -> {
 			FlxTween.cancelTweensOf(text, ['scale.x', 'scale.y', 'alpha']);
@@ -204,7 +239,8 @@ class SusHUD extends BaseHUD
 		});
 		
 		// remap
-		ratingText.text = customTextMap.get(ratingName.toLowerCase()) ?? ratingText.text;
+		var word = customTextMap.get(ratingName.toLowerCase());
+		if (word != null) ratingText = getRatingText(word);
 		
 		ratingText.visible = (!ClientPrefs.hideHud && showRating);
 		ratingText.scale.set(0.8, 0.8);
@@ -227,9 +263,17 @@ class SusHUD extends BaseHUD
 		
 		for (i in seperatedScore)
 		{
-			var num = ratingScores.recycle(FlxText, setupScoreNum); //might cache the graphics
-			ratingScores.add(num);
-			num.text = Std.string(i);
+			var num:FlxText = null;
+			for (c in digitPool[i])
+				if (!c.alive) { num = c; break; }
+			if (num == null)
+			{
+				num = setupScoreNum();
+				num.text = Std.string(i);
+				ratingScores.add(num);
+				digitPool[i].push(num);
+			}
+			num.revive();
 			
 			num.screenCenter(X);
 			num.x += (daLoop * 20) - (totalWidth / 2);

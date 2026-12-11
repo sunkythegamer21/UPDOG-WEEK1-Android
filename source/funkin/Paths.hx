@@ -81,6 +81,7 @@ class Paths
 	
 	public static function clearUnusedMemory()
 	{
+		#if mobile atlasCache.clear(); #end
 		// clear non local assets in the tracked assets list
 		for (key in currentTrackedAssets.keys())
 		{
@@ -103,6 +104,7 @@ class Paths
 	
 	public static function clearStoredMemory()
 	{
+		#if mobile atlasCache.clear(); #end
 		// clear anything not in the tracked assets list
 		@:privateAccess
 		for (key in FlxG.bitmap._cache.keys())
@@ -364,10 +366,18 @@ class Paths
 		return false;
 	}
 	
+	#if mobile
+	static var atlasCache:Map<String, FlxAtlasFrames> = new Map();
+	#end
+
 	inline static public function getSparrowAtlas(key:String, ?library:String):FlxAtlasFrames
 	{
 		#if MODS_ALLOWED
 		var imageLoaded:FlxGraphic = returnGraphic(key);
+		#if mobile
+		var cachedAtlas = atlasCache.get(key);
+		if (cachedAtlas != null && imageLoaded != null && cachedAtlas.parent == imageLoaded && imageLoaded.bitmap != null) return cachedAtlas;
+		#end
 		var xmlExists:Bool = false;
 		var xml = modsXml(key);
 		if (FileSystem.exists(modsXml(key)))
@@ -381,7 +391,11 @@ class Paths
 			if (FileSystem.exists(xml)) xmlExists = true;
 		}
 		
-		return FlxAtlasFrames.fromSparrow((imageLoaded != null ? imageLoaded : image(key, library)), (xmlExists ? File.getContent(xml) : getPath('images/$key.xml', null, library)));
+		var atlas = FlxAtlasFrames.fromSparrow((imageLoaded != null ? imageLoaded : image(key, library)), (xmlExists ? File.getContent(xml) : getPath('images/$key.xml', null, library)));
+		#if mobile
+		if (imageLoaded != null && atlas != null) atlasCache.set(key, atlas);
+		#end
+		return atlas;
 		#else
 		return FlxAtlasFrames.fromSparrow(image(key, library), file('images/$key.xml', library));
 		#end
