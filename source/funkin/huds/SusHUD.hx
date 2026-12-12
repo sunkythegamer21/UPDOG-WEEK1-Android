@@ -162,6 +162,21 @@ class SusHUD extends BaseHUD
 		}
 	}
 	
+	public function sillyTablet(c:FlxColor):Void
+	{
+		if (tablet != null && tablet.color != c) tablet.color = c;
+	}
+
+	public function sillyIcons(spin:Float):Void
+	{
+		FlxTween.cancelTweensOf(iconP1, ['angle']);
+		FlxTween.cancelTweensOf(iconP2, ['angle']);
+		iconP1.angle = 0;
+		iconP2.angle = 0;
+		FlxTween.tween(iconP1, {angle: spin}, 0.45, {ease: FlxEase.cubeOut, onComplete: _ -> iconP1.angle = 0});
+		FlxTween.tween(iconP2, {angle: -spin}, 0.45, {ease: FlxEase.cubeOut, onComplete: _ -> iconP2.angle = 0});
+	}
+
 	public function updateIconsScale(elapsed:Float)
 	{
 		var mult:Float = FlxMath.lerp(1, iconP1.scale.x, Math.exp(-elapsed * 9));

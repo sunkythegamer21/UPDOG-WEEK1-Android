@@ -48,6 +48,25 @@ class MiscSubState extends BaseOptionsMenu
 		var option:Option = new Option('GPU Caching', 'If checked, GPU caching will be enabled.', 'gpuCaching', 'bool', false);
 		addOption(option);
 
+		// ---- silly options (visual only, songs and charts are never touched) ----
+		var option:Option = new Option('Drunk HUD', 'The whole HUD slowly sways like you ejected from a vent.', 'sillyHudSway', 'bool', false);
+		addOption(option);
+
+		var option:Option = new Option('Icon Party', 'Health icons do a flip on every beat.', 'sillyIconSpin', 'bool', false);
+		addOption(option);
+
+		var option:Option = new Option('Rainbow Tablet', 'The health bar tablet cycles through every crewmate color.', 'sillyRainbowTablet', 'bool', false);
+		addOption(option);
+
+		var option:Option = new Option('Hit Punch', 'The camera gives a little punch every time you hit a note.', 'sillyHitPunch', 'bool', false);
+		addOption(option);
+
+		var option:Option = new Option('Not The Impostor', 'Missing a note tells you that you were not The Impostor.', 'sillyNotImpostor', 'bool', false);
+		addOption(option);
+
+		var option:Option = new Option('Silly Hitsounds', 'Every hitsound plays at a random pitch (needs hitsound volume above 0).', 'sillyPitchHits', 'bool', false);
+		addOption(option);
+
 		super();
 	}
 	#if !mobile

@@ -502,6 +502,7 @@ class PlayState extends MusicBeatState
 		setOnScripts('camOther', camOther);
 		setOnScripts('camPause', camPause); // doubt we'll need but incase
 		
+		SillyFX.reset();
 		grpNoteSplashes = new FlxTypedGroup<NoteSplash>();
 		grpNoteCovers = new FlxTypedGroup<NoteSustainCover>();
 		
@@ -2270,6 +2271,7 @@ class PlayState extends MusicBeatState
 	
 	override public function update(elapsed:Float)
 	{
+		SillyFX.update(this, elapsed);
 		if (!inCutscene)
 		{
 			var lerpVal:Float = FlxMath.bound(elapsed * 2.4 * cameraSpeed, 0, 1);
@@ -3824,6 +3826,7 @@ class PlayState extends MusicBeatState
 		// Dupe note remove
 		
 		FlxG.sound.play(Paths.soundRandom('missnote', 1, 3), FlxG.random.float(0.2, 0.4));
+		SillyFX.miss(this);
 		
 		notes.forEachAlive(function(note:Note) {
 			if (daNote != note
@@ -4095,8 +4098,9 @@ class PlayState extends MusicBeatState
 			
 			if (ClientPrefs.hitsoundVolume > 0 && !note.hitsoundDisabled)
 			{
-				FlxG.sound.play(Paths.sound('hitsound'), ClientPrefs.hitsoundVolume);
+				SillyFX.hitsound(FlxG.sound.play(Paths.sound('hitsound'), ClientPrefs.hitsoundVolume));
 			}
+			if (field.playerControls && !field.autoPlayed) SillyFX.hit(this);
 			
 			if (note.sustainLength > 0 && !note.isSustainNote)
 			{
@@ -4621,6 +4625,7 @@ class PlayState extends MusicBeatState
 		{
 			return;
 		}
+		SillyFX.beat(this, curBeat);
 		
 		if (generatedMusic)
 		{

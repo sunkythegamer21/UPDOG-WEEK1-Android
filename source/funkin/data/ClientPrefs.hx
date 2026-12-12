@@ -41,6 +41,14 @@ class ClientPrefs
 	
 	@saveVar public static var noteCovers:Bool = true;
 	
+	// silly ----------------------------------------------------------------------------//
+	@saveVar public static var sillyHudSway:Bool = false;
+	@saveVar public static var sillyIconSpin:Bool = false;
+	@saveVar public static var sillyRainbowTablet:Bool = false;
+	@saveVar public static var sillyHitPunch:Bool = false;
+	@saveVar public static var sillyNotImpostor:Bool = false;
+	@saveVar public static var sillyPitchHits:Bool = false;
+	
 	@saveVar public static var hideHud:Bool = false;
 	
 	@saveVar public static var timeBarType:String = 'Time Left';
